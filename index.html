@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AERONEXIS | Urban Air Intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <a class="brand" href="#"><span class="brand-mark">A</span><span><b>AERONEXIS</b><small>ATMOSPHERIC INTELLIGENCE</small></span></a>
+    <div class="side-label">WORKSPACE</div>
+    <button class="nav-item active" data-target="overview"><span>◈</span> Command center</button>
+    <button class="nav-item" data-target="hotspots"><span>⌖</span> Hotspot intelligence</button>
+    <button class="nav-item" data-target="interventions"><span>⟡</span> Intervention center</button>
+    <button class="nav-item" data-target="incidents"><span>▤</span> Incident registry</button>
+    <div class="side-label">SYSTEM</div>
+    <div class="system-card"><span class="pulse"></span><div><b>AI ENGINE ONLINE</b><small>Local inference active</small></div></div>
+    <div class="sidebar-bottom"><div class="avatar">AX</div><div><b>Environmental Ops</b><small>Demo workspace</small></div><span class="more">···</span></div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div><div class="eyebrow">ENVIRONMENTAL INTELLIGENCE / INDIA</div><div class="page-heading" id="pageHeading">Command center <span class="live-dot"></span></div></div>
+      <div class="top-actions"><span class="data-chip"><i></i> SIMULATED DATA</span><span class="top-date" id="clock">--:--:--</span><button class="icon-btn" title="Refresh data" id="refreshBtn">↻</button><div class="profile">AX</div></div>
+    </header>
+
+    <section class="content-section active" id="overview">
+      <div class="hero-strip">
+        <div><div class="hero-kicker">CITY ATMOSPHERE / LIVE SITUATIONAL AWARENESS</div><h1>See the invisible.<br><em>Act before it spreads.</em></h1><p>AI-assisted urban particulate intelligence, risk forecasting and intervention orchestration.</p></div>
+        <div class="hero-orbit"><div class="orbit orbit-a"></div><div class="orbit orbit-b"></div><div class="orbit-core">AX<span>AI</span></div><div class="orbit-tag tag-one">PM 2.5</div><div class="orbit-tag tag-two">PREDICT</div><div class="orbit-tag tag-three">ACT</div></div>
+      </div>
+
+      <div class="section-head"><div><span class="section-index">01 / OVERVIEW</span><h2>Atmospheric snapshot</h2></div><div class="subtle">Latest observation per monitored zone</div></div>
+      <div class="kpi-grid">
+        <article class="kpi-card accent-cyan"><div class="kpi-top"><span>MEAN PM2.5</span><span class="kpi-icon">◉</span></div><div class="kpi-value" id="kpiPm25">--<small>µg/m³</small></div><div class="kpi-foot"><span class="status-dot"></span>Across monitored zones</div></article>
+        <article class="kpi-card"><div class="kpi-top"><span>MEAN PM10</span><span class="kpi-icon">◌</span></div><div class="kpi-value" id="kpiPm10">--<small>µg/m³</small></div><div class="kpi-foot">Coarse particulate indicator</div></article>
+        <article class="kpi-card"><div class="kpi-top"><span>HIGH-RISK ZONES</span><span class="kpi-icon">⌁</span></div><div class="kpi-value" id="kpiRisk">--<small>zones</small></div><div class="kpi-foot">PM2.5 demo threshold ≥ 60</div></article>
+        <article class="kpi-card"><div class="kpi-top"><span>OPEN INCIDENTS</span><span class="kpi-icon">▤</span></div><div class="kpi-value" id="kpiIncidents">--<small>events</small></div><div class="kpi-foot">Awaiting review</div></article>
+      </div>
+
+      <div class="dashboard-grid">
+        <article class="panel chart-panel"><div class="panel-head"><div><span class="section-index">MODEL OUTPUT / 06H</span><h3>PM2.5 predictive trajectory</h3></div><button class="outline-btn" id="forecastBtn">Run forecast ↗</button></div><div class="chart-wrap"><canvas id="forecastChart"></canvas></div><div class="chart-legend"><span><i class="legend-cyan"></i>Predicted PM2.5</span><span id="modelMeta">Model initializing…</span></div></article>
+        <article class="panel"><div class="panel-head"><div><span class="section-index">AI INTERPRETATION</span><h3>Source indicators</h3></div><span class="mini-badge">EXPLAINABLE</span></div><div id="sourceBars" class="source-bars"><div class="empty-state">Loading source indicators…</div></div><div class="note-box">Indicator shares are heuristic estimates from demonstration features, not measured emissions.</div></article>
+      </div>
+
+      <div class="dashboard-grid lower-grid">
+        <article class="panel map-panel"><div class="panel-head"><div><span class="section-index">GEOINT / 06 ZONES</span><h3>Urban pollution field</h3></div><span class="mini-badge">THANE · NAVI MUMBAI DEMO</span></div><div id="map"></div><div class="map-foot"><span><i class="map-dot red"></i>Critical / high</span><span><i class="map-dot amber"></i>Moderate</span><span><i class="map-dot green"></i>Low</span></div></article>
+        <article class="panel"><div class="panel-head"><div><div class="section-index">OPERATIONAL FEED</div><h3>Priority incidents</h3></div><button class="text-btn" data-go="incidents">View all →</button></div><div id="incidentPreview" class="incident-list"></div><div class="panel-actions"><button class="primary-btn" id="scanBtn">＋ Run sensor scan</button><span class="micro-copy">Adds a synthetic observation</span></div></article>
+      </div>
+    </section>
+
+    <section class="content-section" id="hotspots">
+      <div class="section-head"><div><span class="section-index">02 / GEOINT</span><h2>Hotspot intelligence</h2><p class="section-description">Prioritize monitoring zones using latest particulate readings and activity indicators.</p></div><button class="outline-btn" id="hotspotRefresh">↻ Refresh hotspots</button></div>
+      <div class="panel map-panel expanded-map"><div id="hotspotMap"></div></div>
+      <div class="panel table-panel"><div class="panel-head"><h3>Zone risk register</h3><span class="mini-badge">DEMO OBSERVATIONS</span></div><div class="table-scroll"><table><thead><tr><th>MONITORING ZONE</th><th>PM2.5</th><th>PM10</th><th>RISK</th><th>LEADING INDICATOR</th><th></th></tr></thead><tbody id="hotspotRows"></tbody></table></div></div>
+    </section>
+
+    <section class="content-section" id="interventions">
+      <div class="section-head"><div><span class="section-index">03 / RESPONSE</span><h2>Intervention center</h2><p class="section-description">Turn risk signals into accountable corrective-action workflows.</p></div></div>
+      <div class="intervention-layout">
+        <article class="panel form-panel"><div class="section-index">ACTION ORCHESTRATOR</div><h3>Deploy an intervention</h3><p class="muted">Create a trackable recommendation for a monitoring zone.</p>
+          <label>Monitoring zone<select id="actionZone"></select></label>
+          <label>Recommended action<select id="actionType"><option>Targeted water misting recommendation</option><option>Cover exposed material loads</option><option>Mechanical road sweeping</option><option>Wheel-wash inspection</option><option>Traffic flow review</option><option>Construction activity rescheduling</option></select></label>
+          <div class="note-box">This demo records an action plan only. It does not activate physical equipment.</div><button class="primary-btn full-btn" id="createAction">Create intervention →</button>
+        </article>
+        <article class="panel"><div class="panel-head"><div><div class="section-index">ACTION PIPELINE</div><h3>Intervention register</h3></div><span class="mini-badge">AUDIT TRAIL</span></div><div id="interventionList" class="action-list"></div></article>
+      </div>
+      <article class="panel impact-panel"><div><div class="section-index">IMPACT VERIFICATION</div><h3>Before / after measurement</h3><p class="muted">Completed demo actions include a clearly labelled simulated follow-up reading.</p></div><div id="impactSummary" class="impact-metrics"><div class="impact-stat"><small>COMPLETED ACTIONS</small><b id="completedCount">0</b></div><div class="impact-stat"><small>AVG. DEMO CHANGE</small><b id="avgImpact">—</b></div></div></article>
+    </section>
+
+    <section class="content-section" id="incidents">
+      <div class="section-head"><div><span class="section-index">04 / EVENT MANAGEMENT</span><h2>Incident registry</h2><p class="section-description">Review elevated particulate signals generated by the demo telemetry pipeline.</p></div></div>
+      <div class="panel table-panel"><div class="panel-head"><h3>Environmental event queue</h3><span class="mini-badge">LATEST 40</span></div><div id="incidentFull" class="incident-full"></div></div>
+    </section>
+
+    <footer><span>© 2026 AERONEXIS · ENVIRONMENTAL INTELLIGENCE</span><span>LOCAL DEMO BUILD <b>v1.0.0</b></span></footer>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body></html>
